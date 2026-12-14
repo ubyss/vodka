@@ -313,7 +313,9 @@ pub fn run(
         late.load(file, show).map_err(|e| format!("{e:#}"))
     }));
     // SAFETY: imports are bound; from here on we run title code.
+    let presence_base = image.base();
     let main = unsafe { Arc::new(image).spawn_main(dlls, larp_hle::modules::placement::title_thread)? };
+    let _mission_reporter = crate::discord_missions::start(&hash, presence_base);
     let code = main
         .join()
         .map_err(|_| anyhow::anyhow!("title main thread panicked"))??;

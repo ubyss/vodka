@@ -1,10 +1,51 @@
 //! Optional Discord Rich Presence over the desktop client's local IPC pipe.
-//! No credentials, web requests or game data are used.
+//! No credentials or web requests. Optional mission metadata is allowlisted.
 
 pub fn valid_application_id(id: &str) -> bool {
     (17..=20).contains(&id.len())
         && id.bytes().all(|byte| byte.is_ascii_digit())
         && id.parse::<u64>().is_ok_and(|value| value != 0)
+}
+
+#[cfg(any(windows, test))]
+#[path = "../../../shared/discord_mission_catalog.rs"]
+mod catalog;
+
+#[cfg(any(windows, test))]
+fn mission_state(line: &str) -> Option<Option<&'static str>> {
+    let raw = line.strip_prefix("VODKA_MISSION/1 ")?;
+    let label = match raw {
+        "off" => return Some(None),
+        "active" => "Em missão",
+        id if id.len() == 8 && id.bytes().all(|b| b.is_ascii_hexdigit()) => {
+            let hash = u32::from_str_radix(id, 16).ok()?;
+            catalog::label_for_script(hash).unwrap_or("Em missão")
+        }
+        _ => return None,
+    };
+    Some(Some(label))
+}
+
+#[cfg(test)]
+#[test]
+fn accepts_only_mission_catalog_names_and_strict_events() {
+    assert_eq!(
+        mission_state("VODKA_MISSION/1 3c9b93b4"),
+        Some(Some("Em missão"))
+    );
+    assert_eq!(
+        mission_state(&format!(
+            "VODKA_MISSION/1 {:08x}",
+            catalog::joaat("gone_fishing")
+        )),
+        Some(Some("Missão: Gone Fishing"))
+    );
+    assert_eq!(
+        mission_state("VODKA_MISSION/1 active"),
+        Some(Some("Em missão"))
+    );
+    assert_eq!(mission_state("VODKA_MISSION/1 off"), Some(None));
+    assert_eq!(mission_state("VODKA_MISSION/1 anything else"), None);
 }
 
 #[cfg(windows)]
@@ -13,7 +54,10 @@ mod desktop {
         fs::{File, OpenOptions},
         io::{self, Read, Write},
         os::windows::io::AsRawHandle,
-        sync::mpsc::{self, Receiver, RecvTimeoutError, Sender},
+        sync::{
+            Arc, Mutex,
+            mpsc::{self, Receiver, RecvTimeoutError, Sender},
+        },
         thread,
         time::{Duration, Instant},
     };
@@ -29,10 +73,14 @@ mod desktop {
     const MAX_PAYLOAD: usize = 64 * 1024;
     const RETRY: Duration = Duration::from_secs(3);
     const POLL: Duration = Duration::from_millis(100);
+    const MISSION_TTL: Duration = Duration::from_secs(7);
+    const MIN_UPDATE: Duration = Duration::from_secs(3);
+    type MissionStatus = Mutex<Option<(Instant, Option<&'static str>)>>;
 
     // Dropping the sole sender signals cancellation, including on early returns.
     pub struct Presence {
         _running: Sender<()>,
+        mission: Arc<MissionStatus>,
     }
 
     impl Presence {
@@ -42,11 +90,24 @@ mod desktop {
             }
             let id = id.to_owned();
             let (running, stop) = mpsc::channel();
+            let mission = Arc::new(MissionStatus::default());
+            let status = Arc::clone(&mission);
             thread::Builder::new()
                 .name("discord-presence".into())
-                .spawn(move || run(&id, pid, started, &stop))
+                .spawn(move || run(&id, pid, started, &stop, &status))
                 .ok()?;
-            Some(Self { _running: running })
+            Some(Self {
+                _running: running,
+                mission,
+            })
+        }
+
+        pub fn record_mission(&self, line: &str) {
+            if let Some(state) = super::mission_state(line)
+                && let Ok(mut last) = self.mission.lock()
+            {
+                *last = Some((Instant::now(), state));
+            }
         }
     }
 
@@ -112,19 +173,23 @@ mod desktop {
         take_frame(buf)
     }
 
-    fn activity(pid: u32, started: Option<u64>) -> Value {
+    fn activity(pid: u32, started: Option<u64>, state: Option<&str>, sequence: u64) -> Value {
         let value = started.map(|start| {
-            json!({
+            let mut card = json!({
                 "type": 0,
                 "details": "Port VODKA",
             "assets": { "large_image": "gta-vi-cover", "large_text": "Grand Theft Auto VI" },
                 "timestamps": { "start": start }
-            })
+            });
+            if let Some(state) = state {
+                card["state"] = json!(state);
+            }
+            card
         });
         json!({
             "cmd": "SET_ACTIVITY",
             "args": { "pid": pid, "activity": value },
-            "nonce": if started.is_some() { "vodka-start" } else { "vodka-stop" }
+            "nonce": format!("vodka-{sequence}")
         })
     }
 
@@ -132,7 +197,7 @@ mod desktop {
         !matches!(stop.recv_timeout(delay), Err(RecvTimeoutError::Timeout))
     }
 
-    fn run(id: &str, pid: u32, started: u64, stop: &Receiver<()>) {
+    fn run(id: &str, pid: u32, started: u64, stop: &Receiver<()>, mission: &MissionStatus) {
         loop {
             for index in 0..10 {
                 if stopped(stop, Duration::ZERO) {
@@ -140,7 +205,7 @@ mod desktop {
                 }
                 let path = format!(r"\\.\pipe\discord-ipc-{index}");
                 if let Ok(mut pipe) = OpenOptions::new().read(true).write(true).open(path)
-                    && session(&mut pipe, id, pid, started, stop).is_ok()
+                    && session(&mut pipe, id, pid, started, stop, mission).is_ok()
                 {
                     return;
                 }
@@ -157,17 +222,31 @@ mod desktop {
         pid: u32,
         started: u64,
         stop: &Receiver<()>,
+        mission: &MissionStatus,
     ) -> io::Result<()> {
         send(pipe, HANDSHAKE, &json!({ "v": 1, "client_id": id }))?;
         let mut buf = Vec::new();
         let deadline = Instant::now() + Duration::from_secs(2);
         let mut published = false;
+        let mut last_state = None;
+        let mut last_update = Instant::now();
+        let mut sequence = 0;
         loop {
             if stopped(stop, Duration::ZERO) {
                 if published {
-                    let _ = send(pipe, FRAME, &activity(pid, None));
+                    let _ = send(pipe, FRAME, &activity(pid, None, None, sequence));
                 }
                 return Ok(());
+            }
+            let state = mission.lock().ok().and_then(|last| {
+                last.filter(|(received, _)| received.elapsed() < MISSION_TTL)
+                    .and_then(|(_, state)| state)
+            });
+            if published && state != last_state && last_update.elapsed() >= MIN_UPDATE {
+                send(pipe, FRAME, &activity(pid, Some(started), state, sequence))?;
+                sequence = sequence.wrapping_add(1);
+                last_state = state;
+                last_update = Instant::now();
             }
             match take_message(pipe, &mut buf)? {
                 Some((PING, body)) => pipe.write_all(&packet(PONG, &body))?,
@@ -181,7 +260,10 @@ mod desktop {
                         if stopped(stop, Duration::ZERO) {
                             return Ok(());
                         }
-                        send(pipe, FRAME, &activity(pid, Some(started)))?;
+                        send(pipe, FRAME, &activity(pid, Some(started), state, sequence))?;
+                        sequence = sequence.wrapping_add(1);
+                        last_state = state;
+                        last_update = Instant::now();
                         published = true;
                     }
                 }
@@ -203,7 +285,7 @@ mod desktop {
         use super::*;
 
         #[test]
-        fn publishes_after_handshake_and_clears_on_cancel_with_a_local_pipe() {
+        fn publishes_updates_and_clears_with_a_local_pipe() {
             use std::os::windows::io::FromRawHandle;
             use windows::{
                 Win32::{
@@ -257,8 +339,18 @@ mod desktop {
             }
             let (running, stop) = mpsc::channel();
             let (release, hold) = mpsc::channel::<()>();
+            let mission = Arc::new(MissionStatus::default());
+            let worker_mission = Arc::clone(&mission);
             let worker = thread::spawn(move || {
-                session(&mut client, "1234567890123456789", 123, 456, &stop).unwrap();
+                session(
+                    &mut client,
+                    "1234567890123456789",
+                    123,
+                    456,
+                    &stop,
+                    &worker_mission,
+                )
+                .unwrap();
                 // Keep the mock client handle open until the server consumes the clear frame.
                 let _ = hold.recv_timeout(Duration::from_secs(5));
             });
@@ -274,11 +366,16 @@ mod desktop {
             .unwrap();
             let (opcode, started) = receive(&mut server, &mut buffer);
             assert_eq!(opcode, FRAME);
-            assert_eq!(started, activity(123, Some(456)));
+            assert_eq!(started, activity(123, Some(456), None, 0));
+            *mission.lock().unwrap() = Some((Instant::now(), Some("Em missão")));
+            let (opcode, mid_game) = receive(&mut server, &mut buffer);
+            assert_eq!(opcode, FRAME);
+            assert_eq!(mid_game, activity(123, Some(456), Some("Em missão"), 1));
+            assert!(mid_game["args"]["activity"].get("buttons").is_none());
             drop(running);
             let (opcode, ended) = receive(&mut server, &mut buffer);
             assert_eq!(opcode, FRAME);
-            assert_eq!(ended, activity(123, None));
+            assert_eq!(ended, activity(123, None, None, 2));
             drop(release);
             worker.join().unwrap();
         }
@@ -310,8 +407,8 @@ mod desktop {
 
         #[test]
         fn uses_the_same_pid_to_publish_and_clear() {
-            let start = activity(123, Some(456));
-            let stop = activity(123, None);
+            let start = activity(123, Some(456), None, 0);
+            let stop = activity(123, None, None, 1);
             assert_eq!(start["args"]["pid"], stop["args"]["pid"]);
             assert_eq!(start["args"]["activity"]["timestamps"]["start"], 456);
             assert_eq!(
@@ -334,6 +431,8 @@ impl Presence {
     pub fn start(_: &str, _: u32, _: u64) -> Option<Self> {
         None
     }
+
+    pub fn record_mission(&self, _: &str) {}
 }
 
 #[cfg(test)]

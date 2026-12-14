@@ -637,6 +637,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Environnement d’exécution Direct3D 12 de Microsoft.",
   "Minigame Right-Stick Controls": "Commandes du joystick droit dans les mini-jeux",
   "Minimize": "Réduire",
+  "Show mission names on Discord": "Afficher les noms des missions sur Discord",
+  "Show recognized story missions while playing. Turn off to avoid spoilers.": "Affiche les missions de l’histoire reconnues pendant la partie. Désactivez cette option pour éviter les spoilers.",
   "Discord Rich Presence": "Présence Discord",
   "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "Saisissez l’identifiant d’une application Discord pour afficher votre session en jeu. Laissez le champ vide pour désactiver la fonction.",
   "Minimize Launcher While Playing": "Réduire le lanceur en jeu",

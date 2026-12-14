@@ -295,6 +295,7 @@ fn overlay_theme_env(theme: &config::Theme) -> String {
 /// such as `LARP_RESOLUTION`) are managed too, through [`is_managed_larp_env`].
 const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_LOG",
+    "VODKA_DISCORD_MISSIONS",
     "LARP_GAME_DIR",
     "LARP_CACHE_DIR",
     "LARP_SHADER_REPLACE",
@@ -370,6 +371,11 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
         }
     }
     child.env("LARP_LOG", "info").env("NO_COLOR", "1");
+    if cfg!(windows) && kind == Kind::Play && config.launch.discord_missions
+        && crate::discord_presence::valid_application_id(&config.launch.discord_application_id)
+    {
+        child.env("VODKA_DISCORD_MISSIONS", "1");
+    }
     if kind == Kind::Profile {
         return Ok(child);
     }
@@ -1097,6 +1103,7 @@ impl Runner {
             output,
             kind == Kind::Play && config.launch.auto_minimize,
             &config.launch.discord_application_id,
+            config.launch.discord_missions,
         )?;
         if kind == Kind::Profile
             && report.exit.code() == Some(2)
@@ -1106,7 +1113,7 @@ impl Runner {
             if run_nvprofile_elevated(&config.paths.larp_exe, root) {
                 let mut recheck = prepare_command(config, root, kind)?;
                 recheck.arg("nvprofile");
-                return self.execute(recheck, output, false, "");
+                return self.execute(recheck, output, false, "", false);
             }
         }
         if kind == Kind::Shaders
@@ -1127,7 +1134,7 @@ impl Runner {
                 .arg("translate")
                 .arg(&config.paths.game_dir)
                 .args(prepare_args(&config.launch.prepare_mode));
-            let mut report = self.execute(fallback, output, false, "")?;
+            let mut report = self.execute(fallback, output, false, "", false)?;
             report.compatibility_mode = true;
             return Ok(report);
         }
@@ -1140,6 +1147,7 @@ impl Runner {
         output: &mut Output,
         minimize_window: bool,
         discord_application_id: &str,
+        discord_missions: bool,
     ) -> Result<RunReport> {
         let mut active = self.active.lock().unwrap();
         ensure!(!active.cancelled, "Operation canceled");
@@ -1193,6 +1201,17 @@ impl Runner {
                     }
                     Err(mpsc::TryRecvError::Empty) => break,
                 }
+            }
+            if discord_missions {
+                lines.retain(|line| {
+                    if line.source != "stdout" || !line.text.starts_with("VODKA_MISSION/1 ") {
+                        return true;
+                    }
+                    if let Some(p) = &presence {
+                        p.record_mission(&line.text);
+                    }
+                    false // Private IPC: never include mission IDs in launcher logs.
+                });
             }
             let mut update = None;
             for line in &lines {

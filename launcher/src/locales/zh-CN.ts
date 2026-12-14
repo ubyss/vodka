@@ -590,6 +590,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Microsoft 的 Direct3D 12 运行库。",
   "Minigame Right-Stick Controls": "小游戏右摇杆操作",
   "Minimize": "最小化",
+  "Show mission names on Discord": "在 Discord 显示任务名称",
+  "Show recognized story missions while playing. Turn off to avoid spoilers.": "游玩时显示已识别的剧情任务。关闭可避免剧透。",
   "Discord Rich Presence": "Discord 游戏状态",
   "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "输入 Discord 应用程序 ID，即可在游玩时显示游戏会话。留空则禁用。",
   "Minimize Launcher While Playing": "游戏运行时自动最小化启动器",

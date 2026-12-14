@@ -599,6 +599,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Microsoft의 Direct3D 12 런타임입니다.",
   "Minigame Right-Stick Controls": "미니게임 우스틱 조작",
   "Minimize": "최소화",
+  "Show mission names on Discord": "Discord에 미션 이름 표시",
+  "Show recognized story missions while playing. Turn off to avoid spoilers.": "플레이 중 인식된 스토리 미션을 표시합니다. 스포일러를 피하려면 끄세요.",
   "Discord Rich Presence": "Discord 활동 상태",
   "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "플레이 중인 세션을 표시하려면 Discord 애플리케이션 ID를 입력하세요. 비워 두면 비활성화됩니다.",
   "Minimize Launcher While Playing": "플레이 중 런처 최소화",

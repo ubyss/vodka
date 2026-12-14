@@ -518,6 +518,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "بيئة تشغيل Direct3D 12 من Microsoft.",
   "Minigame Right-Stick Controls": "التحكم بالعصا اليمنى في الألعاب المصغّرة",
   "Minimize": "تصغير",
+  "Show mission names on Discord": "عرض أسماء المهام في Discord",
+  "Show recognized story missions while playing. Turn off to avoid spoilers.": "اعرض أسماء مهام القصة المعروفة أثناء اللعب. عطّل الخيار لتجنب كشف أحداث القصة.",
   "Discord Rich Presence": "حالة النشاط في Discord",
   "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "أدخل معرّف تطبيق Discord لعرض جلستك أثناء اللعب. اترك الحقل فارغًا للتعطيل.",
   "Minimize Launcher While Playing": "تصغير المشغّل أثناء اللعب",

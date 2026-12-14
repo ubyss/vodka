@@ -105,6 +105,10 @@ In the [Discord Developer Portal](https://discord.com/developers/applications), 
 
 Use the Discord desktop app with activity sharing allowed. Presence starts after Play spawns the game, shows the session timer, and clears when you stop or exit. Shader preparation and an idle launcher do not publish activity. An empty field disables the feature; save changes before starting a new session.
 
+**Optional: show story mission names.** Turn on **Show mission names on Discord** under Game settings. This requires the matching mission-aware VODKA runtime and the recognized Xbox Series 1.0.2.1 game. Only the currently running mission may be shown, never offered or completed missions. Names come from a conservative allowlist; unknown or ambiguous missions show `Em missão`, and older runtimes keep normal presence. No invites, save contents, or exact locations are sent.
+
+Implementation references: [VISE’s read-only observations for the story script engine](https://github.com/letilav0/VISE/blob/main/docs/re-deep/script-engine-and-mission-starts-1.0.2.1.md) and [VISE’s verified mission-script catalog](https://github.com/letilav0/VISE/blob/main/plugins/vise-menu/src/mission_replay.hpp).
+
 ### Mods
 
 Open **Mods** in the launcher and select **Open folder**. Copy trusted `.dll` or `.asi` files directly into the `mods` folder beside `vodka.exe`. Return to the launcher to refresh the list. Mods can access your files and run code on your PC.

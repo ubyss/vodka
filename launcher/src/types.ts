@@ -54,6 +54,7 @@ export interface LaunchOptions {
   hidePipelineBanner: boolean
   autoMinimize: boolean
   discordApplicationId: string
+  discordMissions: boolean
   gameLanguage: string
   ultrawide: boolean
   disableNativeMods: boolean

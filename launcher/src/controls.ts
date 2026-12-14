@@ -212,6 +212,12 @@ export const launchFields: LaunchFieldMeta[] = [
     control: 'discord-id',
   },
   {
+    key: 'discordMissions',
+    label: 'Show mission names on Discord',
+    description: 'Show recognized story missions while playing. Turn off to avoid spoilers.',
+    control: 'toggle',
+  },
+  {
     key: 'skipIntro',
     label: 'Skip Intro Movies',
     description: 'Skips the startup logos.',
@@ -502,7 +508,7 @@ export const upscalingTabFields: string[] = [
 ]
 
 /** Game & everyday paths tab (launch preference + core user directories). */
-export const gameTabLaunchFields: string[] = ['gameLanguage', 'autoMinimize', 'discordApplicationId', 'skipIntro', 'weatherFix']
+export const gameTabLaunchFields: string[] = ['gameLanguage', 'autoMinimize', 'discordApplicationId', 'discordMissions', 'skipIntro', 'weatherFix']
 export const gameTabPathKeys: (keyof Paths)[] = ['gameDir', 'larpExe', 'dataDir', 'cacheDir', 'bindings']
 
 /** Advanced tuning fields moved cleanly out of everyday tabs. */

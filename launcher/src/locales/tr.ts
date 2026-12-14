@@ -518,6 +518,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Microsoft Direct3D 12 çalışma zamanı.",
   "Minigame Right-Stick Controls": "Mini oyunlarda sağ çubuk kontrolleri",
   "Minimize": "Simge durumuna küçült",
+  "Show mission names on Discord": "Discord’da görev adlarını göster",
+  "Show recognized story missions while playing. Turn off to avoid spoilers.": "Oynarken tanınan hikâye görevlerini gösterir. Sürprizleri bozmamak için kapatın.",
   "Discord Rich Presence": "Discord etkinlik durumu",
   "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "Oynarken oturumunuzu göstermek için Discord uygulama kimliğini girin. Devre dışı bırakmak için boş bırakın.",
   "Minimize Launcher While Playing": "Oyun sırasında başlatıcıyı simge durumuna küçült",
