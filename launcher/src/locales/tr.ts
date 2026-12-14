@@ -518,6 +518,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Microsoft Direct3D 12 çalışma zamanı.",
   "Minigame Right-Stick Controls": "Mini oyunlarda sağ çubuk kontrolleri",
   "Minimize": "Simge durumuna küçült",
+  "Discord Rich Presence": "Discord etkinlik durumu",
+  "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "Oynarken oturumunuzu göstermek için Discord uygulama kimliğini girin. Devre dışı bırakmak için boş bırakın.",
   "Minimize Launcher While Playing": "Oyun sırasında başlatıcıyı simge durumuna küçült",
   "Minimize window": "Pencereyi simge durumuna küçült",
   "Mirror quality": "Ayna kalitesi",

@@ -617,6 +617,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Среда выполнения Direct3D 12 от Microsoft.",
   "Minigame Right-Stick Controls": "Правый стик в мини-играх",
   "Minimize": "Свернуть",
+  "Discord Rich Presence": "Игровой статус в Discord",
+  "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "Введите ID приложения Discord, чтобы показывать сеанс во время игры. Оставьте поле пустым, чтобы отключить эту функцию.",
   "Minimize Launcher While Playing": "Сворачивать лаунчер во время игры",
   "Minimize window": "Свернуть окно",
   "Minimizes the launcher window when the game starts and restores it on exit. Also prevents the launcher window from interfering with NVIDIA Instant Replay.": "Сворачивает лаунчер при запуске игры и разворачивает его по выходе. Это также позволяет избежать конфликта с NVIDIA Instant Replay.",

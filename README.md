@@ -99,6 +99,12 @@ FSR is also available for both upscaler and frame generator (`frame_generator = 
 
 The launcher's **PC Setup** page checks the usual causes of crashes and low frame rates: pagefile, NVIDIA shader cache profile, which GPU runs `vodka.exe` on PCs with two GPUs, hardware-accelerated GPU scheduling, driver version, game files, controller remappers, overlays, RAM and disk space, plus settings for your card's VRAM. **Apply all recommended** fixes them in one go (pagefile and GPU scheduling ask for administrator approval and a restart). Coming from LarpCity? The same page finds your LarpCity saves and imports them, backing up VODKA's own saves first.
 
+### Discord Rich Presence (Windows)
+
+In the [Discord Developer Portal](https://discord.com/developers/applications), create an application named **GTA VI**. Under **Rich Presence → Art Assets**, upload your cover image with the key **gta-vi-cover**. Then copy the public **Application ID** from **General Information**. The activity uses the application name and shows **Port VODKA** below it. In VODKA, paste it into **Settings → Game → Discord Rich Presence**. No token, client secret, bot, or account link is needed.
+
+Use the Discord desktop app with activity sharing allowed. Presence starts after Play spawns the game, shows the session timer, and clears when you stop or exit. Shader preparation and an idle launcher do not publish activity. An empty field disables the feature; save changes before starting a new session.
+
 ### Mods
 
 Open **Mods** in the launcher and select **Open folder**. Copy trusted `.dll` or `.asi` files directly into the `mods` folder beside `vodka.exe`. Return to the launcher to refresh the list. Mods can access your files and run code on your PC.

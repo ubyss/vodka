@@ -609,6 +609,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Microsoft 的 Direct3D 12 執行階段元件。",
   "Minigame Right-Stick Controls": "小遊戲右搖桿操作",
   "Minimize": "最小化",
+  "Discord Rich Presence": "Discord 遊戲狀態",
+  "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "輸入 Discord 應用程式 ID，即可在遊玩時顯示遊戲階段。留空則停用。",
   "Minimize Launcher While Playing": "遊玩時自動最小化啟動器",
   "Minimize window": "最小化視窗",
   "Minimizes the launcher window when the game starts and restores it on exit. Also prevents the launcher window from interfering with NVIDIA Instant Replay.": "遊戲啟動時最小化啟動器視窗並在結束時恢復，亦可避免干擾 NVIDIA 即時重播錄影。",

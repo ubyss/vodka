@@ -53,6 +53,7 @@ export interface LaunchOptions {
   perfOverlay: boolean
   hidePipelineBanner: boolean
   autoMinimize: boolean
+  discordApplicationId: string
   gameLanguage: string
   ultrawide: boolean
   disableNativeMods: boolean

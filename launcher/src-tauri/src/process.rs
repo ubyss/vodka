@@ -14,6 +14,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
     config::{self, Config, GAME_EXE, PlayStationInput},
+    discord_presence::Presence,
     settings::{self, DEFAULT, SETTINGS, Values},
 };
 
@@ -1091,7 +1092,12 @@ impl Runner {
                 first.arg("nvprofile");
             }
         };
-        let report = self.execute(first, output, kind == Kind::Play && config.launch.auto_minimize)?;
+        let report = self.execute(
+            first,
+            output,
+            kind == Kind::Play && config.launch.auto_minimize,
+            &config.launch.discord_application_id,
+        )?;
         if kind == Kind::Profile
             && report.exit.code() == Some(2)
             && !self.active.lock().unwrap().cancelled
@@ -1100,7 +1106,7 @@ impl Runner {
             if run_nvprofile_elevated(&config.paths.larp_exe, root) {
                 let mut recheck = prepare_command(config, root, kind)?;
                 recheck.arg("nvprofile");
-                return self.execute(recheck, output, false);
+                return self.execute(recheck, output, false, "");
             }
         }
         if kind == Kind::Shaders
@@ -1121,14 +1127,20 @@ impl Runner {
                 .arg("translate")
                 .arg(&config.paths.game_dir)
                 .args(prepare_args(&config.launch.prepare_mode));
-            let mut report = self.execute(fallback, output, false)?;
+            let mut report = self.execute(fallback, output, false, "")?;
             report.compatibility_mode = true;
             return Ok(report);
         }
         Ok(report)
     }
 
-    fn execute(&self, mut command: Command, output: &mut Output, minimize_window: bool) -> Result<RunReport> {
+    fn execute(
+        &self,
+        mut command: Command,
+        output: &mut Output,
+        minimize_window: bool,
+        discord_application_id: &str,
+    ) -> Result<RunReport> {
         let mut active = self.active.lock().unwrap();
         ensure!(!active.cancelled, "Operation canceled");
         let started = SystemTime::now()
@@ -1142,7 +1154,9 @@ impl Runner {
         active.child = Some(child);
         drop(active);
 
+        let mut presence = None;
         if output.status.kind == Kind::Play {
+            presence = Presence::start(discord_application_id, std::process::id(), started);
             output.message("Game running");
             if minimize_window {
                 if let Some(window) = output.app.get_webview_window("main") {
@@ -1211,6 +1225,7 @@ impl Runner {
                     .unwrap()
                     .try_wait()?;
                 if exit.is_some() {
+                    drop(presence.take());
                     exited_at = Some(Instant::now());
                 }
             }

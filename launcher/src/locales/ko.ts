@@ -599,6 +599,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Microsoft의 Direct3D 12 런타임입니다.",
   "Minigame Right-Stick Controls": "미니게임 우스틱 조작",
   "Minimize": "최소화",
+  "Discord Rich Presence": "Discord 활동 상태",
+  "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "플레이 중인 세션을 표시하려면 Discord 애플리케이션 ID를 입력하세요. 비워 두면 비활성화됩니다.",
   "Minimize Launcher While Playing": "플레이 중 런처 최소화",
   "Minimize window": "창 최소화",
   "Minimizes the launcher window when the game starts and restores it on exit. Also prevents the launcher window from interfering with NVIDIA Instant Replay.": "게임이 시작되면 런처 창을 자동으로 최소화하고 종료 시 복원합니다. 런처 창이 NVIDIA 즉시 리플레이(ShadowPlay)와 간섭하는 현상도 방지합니다.",

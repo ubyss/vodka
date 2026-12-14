@@ -3,6 +3,7 @@
 mod bindings;
 mod config;
 mod cpu;
+mod discord_presence;
 mod hardware;
 mod mods;
 mod pcsetup;

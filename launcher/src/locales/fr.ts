@@ -637,6 +637,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Environnement d’exécution Direct3D 12 de Microsoft.",
   "Minigame Right-Stick Controls": "Commandes du joystick droit dans les mini-jeux",
   "Minimize": "Réduire",
+  "Discord Rich Presence": "Présence Discord",
+  "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "Saisissez l’identifiant d’une application Discord pour afficher votre session en jeu. Laissez le champ vide pour désactiver la fonction.",
   "Minimize Launcher While Playing": "Réduire le lanceur en jeu",
   "Minimize window": "Réduire la fenêtre",
   "Minimizes the launcher window when the game starts and restores it on exit. Also prevents the launcher window from interfering with NVIDIA Instant Replay.": "Réduit le lanceur au lancement du jeu et le restaure à la fermeture. Évite aussi les conflits avec NVIDIA Instant Replay.",

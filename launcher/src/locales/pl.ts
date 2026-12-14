@@ -537,6 +537,8 @@ export default {
   "Microsoft’s Direct3D 12 runtime.": "Środowisko uruchomieniowe Direct3D 12 firmy Microsoft.",
   "Minigame Right-Stick Controls": "Prawy drążek w minigrach",
   "Minimize": "Minimalizuj",
+  "Discord Rich Presence": "Status aktywności na Discordzie",
+  "Enter a Discord Application ID to show your session while playing. Leave blank to disable.": "Wpisz identyfikator aplikacji Discord, aby wyświetlać sesję podczas gry. Pozostaw pole puste, aby wyłączyć tę funkcję.",
   "Minimize Launcher While Playing": "Minimalizuj launcher podczas gry",
   "Minimize window": "Minimalizuj okno",
   "Mirror quality": "Jakość obrazu w lustrach",

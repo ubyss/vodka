@@ -1593,6 +1593,12 @@ function renderLaunchFieldRow(field: LaunchFieldMeta): string {
         </select>
         <span class="select-chevron">${icons.chevron}</span>
       </div>`
+  } else if (field.control === 'discord-id') {
+    cellClass += ' wide'
+    controlHtml = `
+      <input id="${id}" class="input" type="text" inputmode="numeric" autocomplete="off"
+        pattern="[0-9]{17,20}" maxlength="20" data-option="${esc(field.key)}"
+        value="${esc(val ?? '')}"${dim.disabled ? ' disabled' : ''}>`
   } else if (field.control === 'toggle') {
     controlHtml = extraAction + renderSwitch('option', field.key, field.label, Boolean(val), dim.disabled)
   } else {
